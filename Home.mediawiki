@@ -1,47 +1,5 @@
 
 
-==Chksrvd log==
-chekservd fails:
- echo -e "\nchekservd fails\n" && egrep '\[\[check command:-\]' /var/log/chkservd.log | egrep -o '(20[0-9]{2}(-[0-9]{2}){2}\ [0-9]{2}(:[0-9]{2}){2}|[a-z]* \[\[check command:-\])'| sed 's/\[\[check command:-\]//'g 
-how far back does the log go:
- egrep -o '20[0-9]{2}(-[0-9]{2}){2}\ [0-9]{2}(:[0-9]{2}){2}' /var/log/chkservd.log |head -n1
-
-
-==Apache==
-
-===ea3===
-Restart
- /etc/init.d/httpd restart 
-
-Tail the Error log
- tail -f /usr/local/apache/logs/error_log 
-
-Config file on cPanel boxes
- vim /usr/local/apache/conf/httpd.conf 
-
-Apache's status
- service httpd status 
- httpd fullstatus 
-
-Check for Max Clients
- grep MaxClients /usr/local/apache/logs/error_log ps aux | grep httpd -c; egrep 'MaxClients|ServerLimit' /usr/local/apache/conf/httpd.conf 
-
-===ea4=== 
-Config file
- /etc/apache2/conf.d/httpd.conf	
-
-Error Log 
- tail -f /etc/apache2/logs/error_log	
-
-connections made per ip
- netstat -tn 2>/dev/null | grep ':80[[:space:]]' | awk '{print $5}' | cut -f1 -d: | sort | uniq -c | sort -rn | head
-
-===php-fpm===
-restart
- /scripts/restartsrv_apache_php_fpm
-
-===Plesk?===
-tail /var/www/vhosts/<domain.com>/statistics/logs/error_log
 
 
 ==MySQL==
