@@ -1,0 +1,22 @@
+
+Version
+ /usr/local/cpanel/cpanel -V 
+or check the top right of WHM \
+
+Restart
+ /scripts/restartsrv_cpsrvd
+
+force update
+ /scripts/upcp --force 
+
+add spf and dkim server wide
+ for user in $(\ls -A /var/cpanel/users) ; do /usr/local/cpanel/bin/dkim_keys_install $user; /usr/local/cpanel/bin/spf_installer $user ; done 
+
+
+bypass cpanel security questions:
+
+ echo "$(last |grep "still logged in" |awk '{print $3}')" >> /var/cpanel/userhomes/cpanel/.cpanel/securitypolicy/iplist/root
+
+
+echo your IP 
+ echo "10.20.4.233" >> /var/cpanel/userhomes/cpanel/.cpanel/securitypolicy/iplist/root
