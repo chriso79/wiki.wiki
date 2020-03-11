@@ -1,0 +1,98 @@
+
+==MySQL==
+===handy infos===
+config file
+ vim /etc/my.cnf 
+
+
+Error log
+ tail -f /var/lib/mysql/`hostname`.err 
+
+
+Restart
+ /systemctl status mysqld.service
+ 
+ /etc/init.d/mysql restart 
+
+
+ watch -n1 mysqladmin proc stat
+
+
+Jhayhoe's list frag tables
+ wget -O /scripts/fragmented.sh http://layer3.liquidweb.com/scripts/jhayhoe/fragmented.sh chmod +x /scripts/fragmented.sh /scripts/fragmented.sh 
+
+
+mysqlcheck
+ The mysqlcheck client performs table maintenance: It checks, repairs, optimizes, or analyzes tables
+ --all-databases, -A  Check all tables in all databases. This is the same as using the --databases option and naming all the databases on the command line.
+ --optimize, -o       Optimize the tables. 
+ --repair, -r         Perform a repair that can fix almost anything except unique keys that are not unique.
+ --auto-repair        If a checked table is corrupted, automatically fix it. Any necessary repairs are done after all tables have been checked. 
+
+
+ mysqlcheck -Aor
+
+
+ mysqlcheck --auto-repair --optimize --all-databases
+
+
+===other stuff===
+Shut it down and check tables
+ killall -9 tailwatchd
+ killall -9 crond
+ service mysql stop
+ find /var/lib/mysql -iname "*.MYI" -exec myisamchk -fUr {} \; service mysql restart
+ service crond restart
+ /scripts/restartsrv_tailwatchd 
+
+
+Optimize each table in a For loop,
+ for i in $(mysql -e "show databases;" | sed 's/Database//') ; do for each in $(mysql -e "use $i; show tables;" | sed 's/Tables.*//' ;) ; do mysql -e "use $i ; optimize table $each" ; done ; done 
+
+
+===MyTop===
+it's like top for mysql (If it is installed on the server) 
+ http://jeremy.zawodny.com/mysql/mytop/mytop-1.6.tar.gz 
+ 
+ mytop
+===innodb===
+what tables are using innodb
+ mysql -e "SELECT table_schema, table_name FROM INFORMATION_SCHEMA.TABLES WHERE engine = 'innodb';"
+
+conf
+
+located in
+ /etc/my.cnf 
+
+
+===Mysql Memory settings===
+
+ echo -e "\n\n================Mysql Mem configured settings================" && awk '/(key|i.*b)_b.*r_(pool_)?(s.*|.*es)/{sub("="," "); print $1,$2}' /etc/my.cnf && echo -e "\n================Mysql Mem current settings================" && mysql -e "show variables" |awk '/(key|innodb)_buffer_(pool_)?(size|.*es)/{if($1~/.*es/)print$1,$2; else print$1,$2/1048576"M"}' && echo -e "\n================Mysql Mem suggested settings================" && mysql -Bse 'show variables like "datadir";'|awk '{print $2}'|xargs -I{} find {} -type f -printf "%s %f\n"|awk -F'[ ,.]' '{print $1, $NF}'|awk '{array[$2]+=$1} END {for (i in array) {printf("%-15s %s\n", sprintf("%.3f MB", array[i]/1048576), i)}}' | awk '{if($3~/MYI/)print"key_buffer_size\t\t",$1"M"};{if($3~/ibd/)a+=$1}END{print "innodb_buffer_pool_size\t",a"M"}'
+
+===Plesk===
+====old====
+restart (notice the d)
+ /etc/init.d/mysqld restart 
+
+
+This will give you the admin password to Plesk
+ cat /etc/psa/.psa.shadow; echo -e "\n"; 
+
+
+Use this password with:
+ mysql -u admin -p 
+ 
+ watch "mysqladmin proc stat -u admin -p`cat /etc/psa/.psa.shadow`"
+
+====new====
+access the plesk db
+
+ plesk db
+alternatively 
+ MYSQL_PWD=$(cat /etc/psa/.psa.shadow) mysql -uadmin psa
+nightly dumps of the plesk db are in 
+ /var/lib/psa/dumps/
+restoring from a backup
+ zcat mysql.daily.dump.0.gz | plesk db
+back it up as is 
+ plesk db dump > backup.sql
