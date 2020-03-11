@@ -17,11 +17,6 @@ Restart
 
  watch -n1 mysqladmin proc stat
 
-
-Jhayhoe's list frag tables
- wget -O /scripts/fragmented.sh http://layer3.liquidweb.com/scripts/jhayhoe/fragmented.sh chmod +x /scripts/fragmented.sh /scripts/fragmented.sh 
-
-
 mysqlcheck
  The mysqlcheck client performs table maintenance: It checks, repairs, optimizes, or analyzes tables
  --all-databases, -A  Check all tables in all databases. This is the same as using the --databases option and naming all the databases on the command line.
