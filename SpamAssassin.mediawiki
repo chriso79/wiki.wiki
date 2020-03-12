@@ -84,9 +84,7 @@ Needs more testing!
 
  service named restart
 
-</nowiki>
 ====SA-learn script====
-stolen modified from jpurkis
  enable Bayes in the user_conf
  use_bayes 1
  bayes_auto_learn 1
