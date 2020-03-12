@@ -1,37 +1,6 @@
 
 
 
-
-
-===Screen===
- ctrl+a +d is keyboard shortcut to detach 
-
-
-====Error?==== 
-
-Directory '/var/run/screen' must have mode 777.
- 
-no prob:
- chmod g+s /usr/bin/screen 
-all set
-
-List current screens
- screen -ls 
-
-Create new screen
- screen -S [name] 
-
-Attach
- screen -r [screen name] 
-
-Detach
- screen -d [screen name] 
-
-Join already attached or unattached...
- screen -x [screen name] 
-
-screen -x by itself, will join the screen if there is only one to join
-
 ===EasyApache===
 Do before:
 
