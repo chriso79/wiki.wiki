@@ -2,21 +2,23 @@
 =SpamAssassin on cPanel=
 Disable forwarding for DNSBL queries for SpamAssassin
 Needs more testing!
-<nowiki>
+
+
  sed -i.preSAfix.bak -e '1iinclude "/etc/named.disable.DNSBL.fwding.conf"; \' /etc/named.conf
-touch /etc/named.disable.DNSBL.fwding.conf && chown named: /etc/named.disable.DNSBL.fwding.conf
+ touch /etc/named.disable.DNSBL.fwding.conf && chown named: /etc/named.disable.DNSBL.fwding.conf
+ 
  cat <<EOF >> /etc/named.disable.DNSBL.fwding.conf 
-view "DNSBL zones" { 
-//Disable forwarding for DNSBL queries for SpamAssassin 
-// 
-//http://wiki.apache.org/spamassassin/CachingNameserver 
-//
-//If you have a large ISP or are using large public DNS provider(s) 
-//it is recommended you not forward mail-related DNS traffic through 
-//their DNS servers (though non-mail DNS traffic from your site shouldn't 
-//have problems.) With bind, this means not having any "forwarders" listed. 
-//Or, at a minimum, you could create exemptions by 
-//defining empty forwarders for DNSBL zones, like this:
+ view "DNSBL zones" { 
+ //Disable forwarding for DNSBL queries for SpamAssassin 
+ // 
+ //http://wiki.apache.org/spamassassin/CachingNameserver 
+ //
+ //If you have a large ISP or are using large public DNS provider(s) 
+ //it is recommended you not forward mail-related DNS traffic through 
+ //their DNS servers (though non-mail DNS traffic from your site shouldn't 
+ //have problems.) With bind, this means not having any "forwarders" listed. 
+ //Or, at a minimum, you could create exemptions by 
+ //defining empty forwarders for DNSBL zones, like this:
        zone "multi.uribl.com" {
               type forward;
               forward first;
@@ -77,9 +79,10 @@ view "DNSBL zones" {
               forward first; 
               forwarders {}; 
        }; 
-}; 
-EOF
-service named restart
+ }; 
+ EOF
+
+ service named restart
 
 </nowiki>
 ====SA-learn script====
